@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local editor settings
+.vscode/
+
+# Local runtime state
+preferences.json
+jobs_memory.json
+email_preview.txt
+logs/*.log
+
+# Local secrets
+.env
+*.env
+
+# Local runner generated from the example
+run_agent.bat

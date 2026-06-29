@@ -1,0 +1,40 @@
+{
+  "titles": [
+    "Junior Python Developer",
+    "Junior AI Engineer",
+    "Backend Developer"
+  ],
+  "locations": [
+    "Remote",
+    "United States"
+  ],
+  "required_skills": [
+    "python",
+    "api",
+    "sql"
+  ],
+  "nice_to_have_skills": [
+    "ai",
+    "llm",
+    "automation",
+    "fastapi"
+  ],
+  "avoid_keywords": [
+    "senior",
+    "staff",
+    "principal",
+    "10+ years"
+  ],
+  "search_queries": [
+    "site:greenhouse.io \"Junior Python Developer\" \"Remote\"",
+    "site:jobs.lever.co \"Junior Python Developer\" \"Remote\"",
+    "\"Junior AI Engineer\" \"Remote\" \"Apply\""
+  ],
+  "seed_urls": [
+    "https://www.remoterocketship.com/jobs/junior-ai-engineer/"
+  ],
+  "minimum_score": 50,
+  "email_to": "your-email@example.com",
+  "email_subject": "Top New Job Matches Today",
+  "email_preview_path": "email_preview.txt"
+}
