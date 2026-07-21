@@ -17,6 +17,7 @@ Open http://localhost:3000. The backend must be running on port 8123 (`cd ../bac
 ## Pages
 
 - `/login` — sign in (JWT stored in localStorage; 401 responses auto-redirect here)
+- `/signup` — create an account (email + password, 8+ chars); logs you in immediately
 - `/dashboard` — last-run stats, top matches, Run now button with live polling
 - `/history` — all runs; `/history/[id]` shows the jobs a run scored
 - `/jobs` — "My matches" (keyword/score/location filters) and "Semantic search" (free-text, ranked by meaning via Gemini + pgvector)

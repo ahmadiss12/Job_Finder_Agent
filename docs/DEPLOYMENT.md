@@ -36,11 +36,13 @@ docker compose up --build
 - Backend docs: http://localhost:8123/docs → **8000** inside the container, published on host port 8000 (`http://localhost:8000/docs`)
 - The backend runs its own migrations on startup (`alembic upgrade head` is baked into the container's start command) — no separate migration step.
 
-Create your first account (there's no signup form by design — see Phase 1's scope decision):
+Create your first account — either sign up at http://localhost:3000/signup like any other user, or seed one directly:
 
 ```powershell
 docker compose exec backend python scripts/create_admin.py you@example.com
 ```
+
+`create_admin.py` still has a use even with signup live: it's the only way to reset a forgotten password (there's no "forgot password" email flow), and `--password-stdin` lets you script account creation without a browser.
 
 Stop everything: `docker compose down` (add `-v` to also delete the Postgres volume and start clean).
 
@@ -63,7 +65,6 @@ Stop everything: `docker compose down` (add `-v` to also delete the Postgres vol
    | `SCHEDULE_ENABLED` | `true` if you want the daily automatic run |
 
 5. Railway assigns a public URL like `https://job-finder-backend-production.up.railway.app`. Confirm it's alive: `curl https://<your-url>/health` → `{"status":"ok"}`.
-6. Create your account against the deployed database — either open a Railway shell on the backend service and run `python scripts/create_admin.py you@example.com`, or run it locally with `DATABASE_URL` temporarily pointed at Railway's Postgres.
 
 ## 3. Deploy the frontend to Vercel
 
@@ -77,7 +78,7 @@ Stop everything: `docker compose down` (add `-v` to also delete the Postgres vol
 ```powershell
 curl https://<railway-backend>/health
 ```
-Then in the browser: open the Vercel URL → sign in with the account from step 2.6 → Preferences (confirm your queries saved) → Run now → watch it complete → check Jobs.
+Then in the browser: open the Vercel URL → sign up for a real account → Preferences (confirm your queries saved) → Run now → watch it complete → check Jobs.
 
 This is the same loop the automated E2E test (`frontend/e2e/`) drives locally — running it once by hand against production is the real acceptance test for a deploy.
 

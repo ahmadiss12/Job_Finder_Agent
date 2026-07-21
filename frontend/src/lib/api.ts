@@ -104,7 +104,13 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     let detail = response.statusText;
     try {
       const body = await response.json();
-      if (typeof body.detail === "string") detail = body.detail;
+      if (typeof body.detail === "string") {
+        detail = body.detail;
+      } else if (Array.isArray(body.detail) && body.detail[0]?.msg) {
+        // FastAPI's automatic request-validation errors (422) are an array
+        // of {msg, loc, ...} rather than a plain string.
+        detail = body.detail[0].msg;
+      }
     } catch {
       // keep statusText
     }
@@ -115,6 +121,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  signup: (email: string, password: string) =>
+    request<TokenResponse>("/auth/signup", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
   login: (email: string, password: string) =>
     request<TokenResponse>("/auth/login", {
       method: "POST",

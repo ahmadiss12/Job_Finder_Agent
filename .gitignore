@@ -7,6 +7,9 @@ venv/
 # Local editor settings
 .vscode/
 
+# Office lock files (created while a .docx/.xlsx is open)
+~$*
+
 # Local runtime state
 preferences.json
 jobs_memory.json

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, setToken } from "@/lib/api";
 import { Button } from "@/components/ui";
@@ -64,6 +65,13 @@ export default function LoginPage() {
           <Button type="submit" disabled={busy} className="mt-1 w-full">
             {busy ? "Signing in…" : "Sign in"}
           </Button>
+
+          <p className="text-center text-sm text-ink-2">
+            Don&apos;t have an account?{" "}
+            <Link href="/signup" className="font-medium text-accent hover:underline">
+              Sign up
+            </Link>
+          </p>
         </form>
       </div>
     </main>
