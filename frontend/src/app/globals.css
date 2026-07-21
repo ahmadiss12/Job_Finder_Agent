@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/* ---- Light (default) ---- */
+:root {
+  --paper: #f4f3ef;
+  --surface: #ffffff;
+  --surface-2: #faf9f6;
+  --ink: #1a1a16;
+  --ink-2: #55534b;
+  --ink-3: #8a887d;
+  --line: #e4e2da;
+  --line-2: #d3d0c6;
+  --accent: #0d7c74;
+  --accent-2: #0a655e;
+  --accent-ink: #ffffff;
+  --accent-soft: #ddece9;
+  --good: #2f7d4f;
+  --good-soft: #dff0e3;
+  --warn: #99680f;
+  --warn-soft: #f3e7cc;
+  --low: #6c6a61;
+  --low-soft: #eae8e0;
+  --danger: #b23b2e;
+  --danger-soft: #f6e2de;
+  --ring: #0d7c74;
+  --shadow-sm: 0 1px 2px rgba(26, 26, 22, 0.05);
+  --shadow: 0 1px 2px rgba(26, 26, 22, 0.04), 0 8px 24px -12px rgba(26, 26, 22, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111310;
+    --surface: #191b17;
+    --surface-2: #20231f;
+    --ink: #ecebe3;
+    --ink-2: #a8a89d;
+    --ink-3: #73736a;
+    --line: #2a2d28;
+    --line-2: #3a3e38;
+    --accent: #3db8ac;
+    --accent-2: #59c9bd;
+    --accent-ink: #06211e;
+    --accent-soft: #14312d;
+    --good: #5fb07e;
+    --good-soft: #163020;
+    --warn: #cf9f49;
+    --warn-soft: #2d2612;
+    --low: #9a988d;
+    --low-soft: #24251d;
+    --danger: #e0806f;
+    --danger-soft: #331b16;
+    --ring: #3db8ac;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #111310;
+  --surface: #191b17;
+  --surface-2: #20231f;
+  --ink: #ecebe3;
+  --ink-2: #a8a89d;
+  --ink-3: #73736a;
+  --line: #2a2d28;
+  --line-2: #3a3e38;
+  --accent: #3db8ac;
+  --accent-2: #59c9bd;
+  --accent-ink: #06211e;
+  --accent-soft: #14312d;
+  --good: #5fb07e;
+  --good-soft: #163020;
+  --warn: #cf9f49;
+  --warn-soft: #2d2612;
+  --low: #9a988d;
+  --low-soft: #24251d;
+  --danger: #e0806f;
+  --danger-soft: #331b16;
+  --ring: #3db8ac;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="light"] {
+  --paper: #f4f3ef;
+  --surface: #ffffff;
+  --surface-2: #faf9f6;
+  --ink: #1a1a16;
+  --ink-2: #55534b;
+  --ink-3: #8a887d;
+  --line: #e4e2da;
+  --line-2: #d3d0c6;
+  --accent: #0d7c74;
+  --accent-2: #0a655e;
+  --accent-ink: #ffffff;
+  --accent-soft: #ddece9;
+  --good: #2f7d4f;
+  --good-soft: #dff0e3;
+  --warn: #99680f;
+  --warn-soft: #f3e7cc;
+  --low: #6c6a61;
+  --low-soft: #eae8e0;
+  --danger: #b23b2e;
+  --danger-soft: #f6e2de;
+  --ring: #0d7c74;
+  --shadow-sm: 0 1px 2px rgba(26, 26, 22, 0.05);
+  --shadow: 0 1px 2px rgba(26, 26, 22, 0.04), 0 8px 24px -12px rgba(26, 26, 22, 0.14);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-low: var(--low);
+  --color-low-soft: var(--low-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-display: var(--ff-display);
+  --font-sans: var(--ff-body);
+  --font-mono: var(--ff-mono);
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  background: var(--paper);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--ff-body), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--ff-display), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-mono, code {
+  font-family: var(--ff-mono), ui-monospace, monospace;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}

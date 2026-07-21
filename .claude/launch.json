@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "E:\\ua\\aiagent\\.claude\\worktrees\\project-comparison-ui-395ffb\\backend\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8123"],
+      "cwd": "E:\\ua\\aiagent\\.claude\\worktrees\\project-comparison-ui-395ffb\\backend",
+      "port": 8123
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "E:\\ua\\aiagent\\.claude\\worktrees\\project-comparison-ui-395ffb\\frontend",
+      "port": 3000
+    }
+  ]
+}
