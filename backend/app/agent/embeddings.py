@@ -34,6 +34,14 @@ def _get_client() -> genai.Client:
     return _client
 
 
+def get_client() -> genai.Client:
+    """Shared google-genai client for the whole agent. `generation.py` reuses this
+    exact client — same SDK, same API key, a different call on it — and re-wraps the
+    EmbeddingUnavailable this raises as GenerationUnavailable. Keeping one door in
+    means there is only ever one place that decides the key is missing."""
+    return _get_client()
+
+
 def _normalize(vector: list[float]) -> list[float]:
     """Gemini embeddings are only unit-normalized at the full 3072 dimensions; at our
     768 they aren't, and cosine math assumes unit vectors."""

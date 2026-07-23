@@ -25,6 +25,18 @@ export function JobCard({ match }: { match: JobMatch }) {
         <ScoreMeter final={match.final_score} keyword={match.keyword_score} semantic={match.semantic_score} />
       )}
 
+      {match.ai_summary && (
+        <div className="rounded-lg border border-accent-soft bg-accent-soft/50 px-3 py-2.5">
+          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+            </svg>
+            AI match summary
+          </div>
+          <p className="mt-1.5 text-[13px] italic leading-snug text-ink-2">{match.ai_summary}</p>
+        </div>
+      )}
+
       {job.requirements.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {job.requirements.slice(0, 6).map((req) => (

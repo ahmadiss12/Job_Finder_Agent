@@ -11,6 +11,13 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     embedding_dimensions: int = 768
 
+    # Generation (Phase 8) — the RAG "G". A one-sentence match explanation per job.
+    generation_model: str = "gemini-2.5-flash"
+    # Hard cap on generation calls per run, regardless of how many jobs clear the
+    # user's minimum score — a fixed worst-case spend ceiling, not a hope.
+    generation_max_per_run: int = 10
+    generation_max_output_tokens: int = 200
+
     jwt_secret: str = "change-me"
     jwt_expire_minutes: int = 60 * 24
     cors_origins: str = "http://localhost:3000"

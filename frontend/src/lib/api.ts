@@ -37,6 +37,7 @@ export interface JobMatch {
   semantic_score: number;
   final_score: number;
   reasons: string[];
+  ai_summary: string | null;
   first_seen_at: string;
   last_seen_at: string;
 }

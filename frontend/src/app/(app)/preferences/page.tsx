@@ -26,11 +26,14 @@ export default function PreferencesPage() {
 
   if (!prefs) return null;
 
+  // Keep the raw typed text verbatim while editing — one entry per line. Trimming
+  // and dropping blank lines here (on every keystroke) would delete a trailing
+  // space the instant you type it, making spaces between words and new lines
+  // impossible. The cleanup happens once, on save.
   const setList = (key: keyof Preferences, text: string) =>
-    setPrefs({
-      ...prefs,
-      [key]: text.split("\n").map((line) => line.trim()).filter(Boolean),
-    });
+    setPrefs({ ...prefs, [key]: text.split("\n") });
+
+  const cleanList = (values: string[]) => values.map((line) => line.trim()).filter(Boolean);
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -38,7 +41,17 @@ export default function PreferencesPage() {
     setMessage(null);
     setError(null);
     try {
-      setPrefs(await api.updatePreferences(prefs));
+      const payload: Preferences = {
+        ...prefs,
+        search_queries: cleanList(prefs.search_queries),
+        titles: cleanList(prefs.titles),
+        required_skills: cleanList(prefs.required_skills),
+        nice_to_have_skills: cleanList(prefs.nice_to_have_skills),
+        avoid_keywords: cleanList(prefs.avoid_keywords),
+        locations: cleanList(prefs.locations),
+        seed_urls: cleanList(prefs.seed_urls),
+      };
+      setPrefs(await api.updatePreferences(payload));
       setMessage("Saved");
       setTimeout(() => setMessage(null), 2500);
     } catch (err) {

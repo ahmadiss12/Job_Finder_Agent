@@ -104,6 +104,11 @@ class JobMatch(Base):
     semantic_score: Mapped[float] = mapped_column(default=0.0)
     final_score: Mapped[int] = mapped_column(default=0)
     reasons: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    # The RAG-generated sentence (Phase 8). Kept separate from `reasons` on purpose:
+    # the deterministic scoring stays independently auditable whether or not
+    # generation ran, and the UI labels this distinctly as AI-written. Nullable —
+    # a job the model didn't (or couldn't) summarize simply has no summary.
+    ai_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     first_seen_at: Mapped[datetime] = mapped_column(server_default=func.now())
     last_seen_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())

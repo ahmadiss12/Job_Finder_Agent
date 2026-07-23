@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.agent import ranking, semantic
 from app.agent.embeddings import EmbeddingUnavailable, cosine_similarity, embed_documents, embed_query
+from app.agent.generation import GenerationUnavailable, generate_match_explanation
 from app.agent.notify import build_email_report, send_email_report
 from app.agent.scraper import scrape_jobs_from_page
 from app.agent.search import search_web
@@ -199,6 +200,9 @@ def _store_and_score(
 
     new_count = 0
     matched_count = 0
+    # (final_score, post, match) for every job at/above the minimum — the candidates
+    # for a generated AI summary once the whole batch is scored.
+    matched: list[tuple[int, JobPost, JobMatch]] = []
 
     for post, job in pending:
         keyword_score, reasons, rejected = ranking.score_job(post, preferences)
@@ -214,24 +218,52 @@ def _store_and_score(
         else:
             final_score = ranking.blend_scores(keyword_score, None)
 
-        db.add(
-            JobMatch(
-                user_id=run.user_id,
-                job_id=job.id,
-                run_id=run.id,
-                keyword_score=keyword_score,
-                semantic_score=round(semantic_raw, 4),
-                final_score=final_score,
-                reasons=reasons,
-            )
+        match = JobMatch(
+            user_id=run.user_id,
+            job_id=job.id,
+            run_id=run.id,
+            keyword_score=keyword_score,
+            semantic_score=round(semantic_raw, 4),
+            final_score=final_score,
+            reasons=reasons,
         )
+        db.add(match)
         new_count += 1
 
         if final_score >= preferences.minimum_score:
             matched_count += 1
+            matched.append((final_score, post, match))
 
     run.new_count = new_count
     run.matched_count = matched_count
+
+    _generate_summaries(matched, preferences)
+
+
+def _generate_summaries(
+    matched: list[tuple[int, JobPost, "JobMatch"]],
+    preferences: Preferences,
+) -> None:
+    """The RAG generation step (Phase 8). Runs only for jobs that cleared the user's
+    minimum score — never every scraped job — and only for the top GENERATION_MAX_PER_RUN
+    of those, so spend is bounded no matter how many jobs match. A failure degrades to
+    the deterministic template reasons already on the row and never fails the run,
+    mirroring the embedding fallback."""
+    if not matched:
+        return
+
+    top_matches = sorted(matched, key=lambda item: item[0], reverse=True)[
+        : settings.generation_max_per_run
+    ]
+
+    for _, post, match in top_matches:
+        try:
+            match.ai_summary = generate_match_explanation(post, preferences)
+        except GenerationUnavailable as error:
+            # Bounded by the per-run cap above, so even a fully-unavailable model
+            # costs at most GENERATION_MAX_PER_RUN cheap failures — no summary, but
+            # the run and its deterministic scoring are untouched.
+            logger.warning("Generation skipped for %r: %s", post.title, error)
 
 
 def _embed_pending(

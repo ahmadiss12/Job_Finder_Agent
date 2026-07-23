@@ -161,8 +161,10 @@ def unit_vector() -> list[float]:
 
 @pytest.fixture()
 def mock_agent_pipeline(monkeypatch, unit_vector):
-    """Stub the four external calls a run makes (search, scrape, two embedding
-    calls) so tests never hit the network or the real Gemini API."""
+    """Stub the external calls a run makes (search, scrape, two embedding calls, and
+    the generation call) so tests never hit the network or the real Gemini API. The
+    default generation mock echoes the job title so a test can tell the AI summary
+    apart from the deterministic template reasons; a test can re-patch it to raise."""
 
     def _apply(jobs: list[JobPost]):
         monkeypatch.setattr(
@@ -173,6 +175,10 @@ def mock_agent_pipeline(monkeypatch, unit_vector):
         monkeypatch.setattr("app.agent.runner.embed_query", lambda text: list(unit_vector))
         monkeypatch.setattr(
             "app.agent.runner.embed_documents", lambda texts: [list(unit_vector) for _ in texts]
+        )
+        monkeypatch.setattr(
+            "app.agent.runner.generate_match_explanation",
+            lambda post, preferences: f"This role fits because it matches your interest in {post.title}.",
         )
 
     return _apply

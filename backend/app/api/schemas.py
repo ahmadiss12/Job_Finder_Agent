@@ -77,6 +77,7 @@ class JobMatchRead(BaseModel):
     semantic_score: float
     final_score: int
     reasons: list[str]
+    ai_summary: str | None = None
     first_seen_at: datetime
     last_seen_at: datetime
 
