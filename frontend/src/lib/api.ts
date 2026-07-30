@@ -1,4 +1,6 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8123";
+// Trim a trailing slash so a misconfigured env var (e.g. "https://host.com/")
+// can't collide with paths that already start with "/" and produce "host.com//path".
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8123").replace(/\/+$/, "");
 
 export interface TokenResponse {
   access_token: string;

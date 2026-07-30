@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     jwt_secret: str = "change-me"
     jwt_expire_minutes: int = 60 * 24
     cors_origins: str = "http://localhost:3000"
+    # Optional regex matched against the request Origin, in addition to the exact
+    # cors_origins list — lets ephemeral Vercel preview deployments (whose subdomain
+    # changes every push) pass CORS without re-listing each URL. e.g.
+    # ^https://job-finder-agent-[a-z0-9-]+\.vercel\.app$
+    cors_origin_regex: str = ""
 
     schedule_enabled: bool = False
     schedule_hour: int = 8
