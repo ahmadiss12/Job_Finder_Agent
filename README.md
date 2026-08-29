@@ -19,7 +19,7 @@ Frontend at http://localhost:3000, backend docs at http://localhost:8000/docs.
 
 **Locally without Docker**, for active development — see [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md).
 
-**Live on the internet** (Railway + Vercel) — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), which also replaces the old Windows Task Scheduler instructions with `SCHEDULE_ENABLED` (the backend schedules its own daily run — no external scheduler needed).
+**Live on the internet** (Render + Supabase + Vercel) — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), which also replaces the old Windows Task Scheduler instructions with `SCHEDULE_ENABLED` (the backend schedules its own daily run — no external scheduler needed).
 
 ## How it works
 

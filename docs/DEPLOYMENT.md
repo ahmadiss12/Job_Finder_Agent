@@ -5,10 +5,12 @@ How to run Job Finder Agent — locally in Docker, or live on the internet. Repl
 ## Architecture
 
 ```
-Browser → Vercel (Next.js frontend) → Railway (FastAPI backend) → Railway Postgres (pgvector)
-                                                                  → Gemini API (embeddings)
-                                                                  → SerpAPI / Tavily (search)
+Browser → Vercel (Next.js frontend) → Render (FastAPI backend) → Supabase Postgres (pgvector)
+                                                                 → Gemini API (embeddings)
+                                                                 → SerpAPI / Tavily (search)
 ```
+
+**Why this combination, specifically**: Render's free web-service tier doesn't expire (it cold-starts after 15 minutes idle, that's the only cost of free). Render's free *Postgres*, on the other hand, expires 30 days after creation — easy to get burned by if you don't separate the two. Supabase's free Postgres has no such expiration (ships pgvector pre-enabled too); it just pauses after a week fully idle, one click in their dashboard to resume. Splitting backend and database across two free tiers avoids the trap entirely. If you'd rather keep one dashboard and don't mind a small fixed cost, Render's own paid Postgres works exactly the same way — swap the connection string and everything below is unchanged.
 
 One Postgres instance plays two roles: relational store (`users`, `preferences`, `jobs`, `job_matches`, `runs`) and vector store (`jobs.embedding`, pgvector's `<=>` operator, an HNSW index). No separate vector database.
 
@@ -48,43 +50,55 @@ Stop everything: `docker compose down` (add `-v` to also delete the Postgres vol
 
 ---
 
-## 2. Deploy the backend + database to Railway
+## 2. Create the database on Supabase
 
-1. Create a Railway account at https://railway.app (GitHub login is the fastest path) and a new project.
-2. **Add the database first**: New → Database → search the template gallery for **"pgvector"** (Railway hosts a `pgvector/pgvector` template) — do not use the plain Postgres template, it won't have the extension. If you'd rather use a bare Postgres, you can still install `CREATE EXTENSION vector` on some managed providers (Neon and Supabase both ship pgvector by default) — swap `DATABASE_URL` accordingly.
-3. **Add the backend service**: New → GitHub repo → point at this repo, **root directory: `backend`**. Railway detects the `Dockerfile` automatically.
-4. Set environment variables on the backend service (Settings → Variables):
+1. Create a Supabase account at https://supabase.com (GitHub login is fastest) → New project. Pick a strong database password when it asks — this becomes part of `DATABASE_URL`, not something you type in later.
+2. Once the project is provisioned, open **Database → Extensions**, search **vector**, and enable it. (Equivalent to running `CREATE EXTENSION vector;` — our migration also runs this automatically on first deploy, so this step is really just a sanity check that it's available.)
+3. Go to **Project Settings → Database → Connection string**, "URI" tab. Copy it — it looks like `postgresql://postgres:[password]@db.xxxxx.supabase.co:5432/postgres`. You'll paste this into Render in step 3, changing only the scheme (see below).
+
+## 3. Deploy the backend to Render
+
+1. Create a Render account at https://render.com (GitHub login is fastest).
+2. **New → Web Service** → connect this GitHub repo → **root directory: `backend`**. Render detects the `Dockerfile` automatically — leave "Runtime" as Docker.
+3. Pick the **Free** instance type (fine for personal use; it cold-starts after ~15 min idle, which just means the first request after a break takes a few extra seconds).
+4. Set environment variables (Environment tab):
 
    | Variable | Value |
    |---|---|
-   | `DATABASE_URL` | Railway's Postgres connection string, with `postgresql+psycopg://` as the scheme (Railway gives you `postgresql://` — just change the prefix) |
+   | `DATABASE_URL` | your Supabase connection string from step 2.3, with the scheme changed to `postgresql+psycopg://` (Supabase gives you `postgresql://` — just change the prefix, keep everything after `://` identical) |
    | `GEMINI_API_KEY` | your Gemini key |
-   | `JWT_SECRET` | a fresh secret — **do not reuse your local dev one** |
-   | `CORS_ORIGINS` | your Vercel URL once you have it (step 3), comma-separated if more than one |
+   | `JWT_SECRET` | a fresh secret — **do not reuse your local dev one**: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+   | `CORS_ORIGINS` | your Vercel URL once you have it (step 4), comma-separated if more than one |
    | `SERPAPI_API_KEY` / `TAVILY_API_KEY` | optional |
    | `SCHEDULE_ENABLED` | `true` if you want the daily automatic run |
 
-5. Railway assigns a public URL like `https://job-finder-backend-production.up.railway.app`. Confirm it's alive: `curl https://<your-url>/health` → `{"status":"ok"}`.
+5. Deploy. Render assigns a public URL like `https://job-finder-backend.onrender.com`. Confirm it's alive: `curl https://<your-url>/health` → `{"status":"ok"}`. First request after a cold start can take 30-60s — that's normal on the free tier, not a bug.
 
-## 3. Deploy the frontend to Vercel
+## 4. Deploy the frontend to Vercel
 
 1. https://vercel.com → New Project → import this repo, **root directory: `frontend`**. Vercel auto-detects Next.js; no Docker needed here.
-2. Environment variable: `NEXT_PUBLIC_API_URL` = your Railway backend URL from step 2.5.
+2. Environment variable: `NEXT_PUBLIC_API_URL` = your Render backend URL from step 3.5.
 3. Deploy. Vercel gives you a URL like `https://job-finder-agent.vercel.app`.
-4. Go back to Railway and set the backend's `CORS_ORIGINS` to that exact URL, then redeploy the backend (env var changes need a redeploy to take effect).
+4. Go back to Render and set the backend's `CORS_ORIGINS` to that exact URL, then trigger a manual redeploy (env var changes need a redeploy to take effect).
 
-## 4. Verify the deployed system end to end
+## 5. Verify the deployed system end to end
 
 ```powershell
-curl https://<railway-backend>/health
+curl https://<render-backend>/health
 ```
 Then in the browser: open the Vercel URL → sign up for a real account → Preferences (confirm your queries saved) → Run now → watch it complete → check Jobs.
 
 This is the same loop the automated E2E test (`frontend/e2e/`) drives locally — running it once by hand against production is the real acceptance test for a deploy.
 
-## 5. Rotate secrets before going further
+## 6. Rotate secrets before going further
 
-The `JWT_SECRET` and `DATABASE_URL` password used here should be **distinct** from your local `.env` values — treat local dev credentials as already-leaked once you've typed them into a chat session or a Docker Desktop shell.
+The `JWT_SECRET` and the Supabase database password used here should be **distinct** from your local `.env` values — treat local dev credentials as already-leaked once you've typed them into a chat session or a Docker Desktop shell.
+
+## 7. Watch the free-tier clocks
+
+- **Supabase**: free project pauses after ~1 week with zero activity (not deleted — one click to resume from their dashboard). The daily scheduled run, if you turn it on, keeps it active on its own.
+- **Render**: free web service spins down after ~15 min idle, cold-starts on the next request. No expiration, no data loss — just latency on the first hit after a gap.
+- Neither of these is the "trial runs out and you lose everything" situation Railway's plan puts you in — that's the whole reason for this combination.
 
 ---
 
@@ -104,4 +118,4 @@ The `JWT_SECRET` and `DATABASE_URL` password used here should be **distinct** fr
 
 ## Rolling back
 
-Both Railway and Vercel keep prior deploys one click away from "promote to production" in their dashboards — faster than a git revert for a bad deploy. For a database migration that needs undoing, `alembic downgrade -1` run against the production `DATABASE_URL`.
+Both Render and Vercel keep prior deploys one click away from "redeploy" / "promote to production" in their dashboards — faster than a git revert for a bad deploy. For a database migration that needs undoing, `alembic downgrade -1` run against the production `DATABASE_URL`.
